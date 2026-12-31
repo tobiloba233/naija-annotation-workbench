@@ -1,0 +1,8 @@
+[
+ {"file":"speech-01.mp3","modality":"audio","topic":"power","text":"Listen and transcribe. Label sentiment, language and emotion.","source":"synthetic-tts-seed"},
+ {"file":"speech-02.mp3","modality":"audio","topic":"food","text":"Listen and transcribe. Label sentiment, language and emotion.","source":"synthetic-tts-seed"},
+ {"file":"speech-03.mp3","modality":"audio","topic":"transport","text":"Listen and transcribe. Label sentiment, language and emotion.","source":"synthetic-tts-seed"},
+ {"file":"speech-04.mp3","modality":"audio","topic":"football","text":"Listen and transcribe. Label sentiment, language and emotion.","source":"synthetic-tts-seed"},
+ {"file":"speech-05.mp3","modality":"audio","topic":"transport","text":"Listen and transcribe. Label sentiment, language and emotion.","source":"synthetic-tts-seed"},
+ {"file":"speech-06.mp3","modality":"audio","topic":"work","text":"Listen and transcribe. Label sentiment, language and emotion.","source":"synthetic-tts-seed"}
+]
