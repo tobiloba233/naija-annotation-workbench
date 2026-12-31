@@ -1,0 +1,19 @@
+# Render deployment config (not yet deployed).
+# Note: SQLite on Render's free tier is ephemeral — annotations reset on
+# redeploy/restart. For a persistent public demo, attach a Render disk
+# (paid) or migrate to Postgres. For portfolio purposes, running locally
+# and exporting JSONL/CSV is the intended workflow.
+services:
+  - type: web
+    name: naija-annotation-workbench
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12"
+      # Set ANTHROPIC_API_KEY in the Render dashboard to enable Claude
+      # pre-labelling. Never commit the key. Without it, the heuristic
+      # demo labeler is used and labelled as such.
+      - key: ANTHROPIC_API_KEY
+        sync: false
