@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Naija Multimodal Annotation Workbench</title>
+<meta name="description" content="Human-in-the-loop multimodal annotation — text, image, audio, video — for Nigerian Pidgin, Nigerian English and Nigerian-context media, with AI pre-labelling and agreement evaluation." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#fff8ee; --surface:#fffdf8; --sand:#f7e8d8; --sand2:#f3ddc4;
+  --ink:#2b1d16; --ink2:#544034; --muted:#7a6558; --line:#e8d5c0;
+  --terra:#c75b39; --terra-dark:#a84828; --amber:#e9a426; --amber-soft:#fbe3ae;
+  --pos:#2e7d4f; --neg:#b03a2e; --neu:#7a6558; --mix:#8a5aa8;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Inter",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+header{background:var(--sand);border-bottom:1px solid var(--line);padding:20px 0 0}
+.wrap{max-width:980px;margin:0 auto;padding:0 24px}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.83rem;font-weight:600;color:var(--ink2)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--terra)}
+h1{font-family:"Archivo",sans-serif;font-weight:900;text-transform:uppercase;font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.02;margin:16px 0 8px}
+h1 span{color:var(--terra)}
+.sub{color:var(--muted);max-width:68ch;margin:0 0 20px}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap}
+nav.tabs button{font:inherit;font-weight:700;padding:11px 22px;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:var(--sand2);color:var(--ink2);cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--bg);color:var(--ink)}
+main{padding:32px 0 64px}
+.view[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px;margin-bottom:22px}
+.progress-track{height:12px;background:var(--sand);border-radius:999px;overflow:hidden;margin:10px 0 6px}
+.progress-fill{height:100%;background:var(--terra);border-radius:999px;transition:width .3s ease;width:0}
+.progress-label{color:var(--muted);font-size:.9rem;font-weight:600}
+.topic-chip{display:inline-block;background:var(--amber-soft);color:#7c5410;font-weight:700;font-size:.8rem;padding:4px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.06em}
+.item-text{font-family:"Archivo",sans-serif;font-size:clamp(1.3rem,3.4vw,1.8rem);font-weight:700;line-height:1.35;margin:18px 0 22px}
+.prelabel{background:var(--sand);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:24px}
+.prelabel .head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:6px}
+.prelabel p{margin:0;color:var(--ink2);font-size:.95rem}
+.badge{display:inline-block;font-weight:800;font-size:.82rem;padding:4px 13px;border-radius:999px;color:#fff;text-transform:uppercase;letter-spacing:.05em}
+.badge.positive{background:var(--pos)} .badge.negative{background:var(--neg)}
+.badge.neutral{background:var(--neu)} .badge.mixed{background:var(--mix)}
+.source-tag{font-size:.8rem;font-weight:700;color:var(--terra-dark);background:var(--surface);border:1px solid var(--line);padding:3px 11px;border-radius:999px}
+.label-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.label-btn{font:inherit;font-weight:800;font-size:1.02rem;padding:18px 8px;border-radius:14px;border:2px solid var(--line);background:var(--surface);cursor:pointer;color:var(--ink)}
+.label-btn small{display:block;font-weight:600;color:var(--muted);font-size:.78rem;margin-top:4px}
+.label-btn:hover{border-color:var(--terra)}
+.label-btn.selected{border-color:var(--terra);background:var(--sand);box-shadow:0 0 0 3px var(--amber-soft)}
+.field-label{font-weight:700;margin:0 0 10px}
+.conf-row{display:flex;gap:8px;margin-bottom:22px}
+.conf-btn{font:inherit;font-weight:700;width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--surface);cursor:pointer}
+.conf-btn.selected{border-color:var(--terra);background:var(--terra);color:#fff}
+.flags{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.flag{display:inline-flex;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer}
+.flag input{accent-color:var(--terra);width:17px;height:17px}
+textarea{width:100%;font:inherit;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);margin-bottom:22px;resize:vertical}
+.btn{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:700;padding:13px 26px;border-radius:999px;border:1px solid transparent;cursor:pointer}
+.btn-primary{background:var(--terra);color:#fff}
+.btn-primary:hover{background:var(--terra-dark)}
+.btn-primary:disabled{opacity:.45;cursor:not-allowed}
+.btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.keys{color:var(--muted);font-size:.88rem;margin-top:16px}
+kbd{background:var(--sand);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px;font-family:inherit;font-weight:700;font-size:.85em}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+.stat .num{font-family:"Archivo",sans-serif;font-size:2rem;font-weight:900;line-height:1}
+.stat .num em{color:var(--terra);font-style:normal}
+.stat .lab{color:var(--muted);font-size:.87rem;margin-top:7px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 44px;gap:14px;align-items:center;margin-bottom:12px;font-weight:600}
+.bar-track{height:16px;background:var(--sand);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px}
+h2{font-family:"Archivo",sans-serif;font-size:1.5rem;margin:0 0 14px}
+h3{font-family:"Archivo",sans-serif;margin:26px 0 8px}
+.dis-row{border-top:1px solid var(--line);padding:16px 0}
+.dis-row:first-of-type{border-top:0}
+.dis-row p{margin:6px 0;color:var(--ink2)}
+.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:12px 0 20px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.82rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+code{background:var(--sand);padding:2px 7px;border-radius:6px;font-size:.92em}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff8ee;font-weight:600;padding:13px 24px;border-radius:999px;transition:transform .25s ease;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--muted);font-size:.92rem}
+
+.modality-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.modality-tabs button{font:inherit;font-weight:700;padding:9px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink2);cursor:pointer}
+.modality-tabs button[aria-selected="true"]{background:var(--terra);color:#fff;border-color:var(--terra)}
+.modality-tabs .count{opacity:.75;font-weight:600;font-size:.85em}
+.media-stage{margin:18px 0 22px}
+.media-stage img,.media-stage video{width:100%;max-height:480px;object-fit:contain;background:var(--sand);border:1px solid var(--line);border-radius:14px}
+.media-stage audio{width:100%}
+.prompt-text{color:var(--ink2);font-weight:600;margin:0 0 6px}
+.badge.other,.badge.street,.badge.market,.badge.food,.badge.transport,.badge.nature,.badge.people{background:var(--terra-dark)}
+select,input[type="number"],input[type="text"],input[type="file"]{font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);margin-bottom:22px}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.field-grid .full{grid-column:1/-1}
+.field-grid select,.field-grid input{width:100%}
+.seg-row{display:flex;gap:10px;align-items:flex-start}
+.seg-row input{flex:1}
+@media(max-width:760px){
+  .field-grid{grid-template-columns:1fr}
+  .label-grid{grid-template-columns:repeat(2,1fr)}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .card{padding:22px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="eyebrow"><i></i>Human-in-the-loop annotation · AI pre-label + human judgment</span>
+    <h1>Naija Multimodal<br /><span>Annotation Workbench</span></h1>
+    <p class="sub">Text, image, audio and video annotation for Nigerian Pidgin, Nigerian English and Nigerian-context media. A machine pre-labels each item; the human annotator confirms or corrects it. Agreement — including Cohen's kappa per modality — measures how well the machine understands Naija expression.</p>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-view="annotate" aria-selected="true">Annotate</button>
+      <button role="tab" data-view="dashboard" aria-selected="false">Dashboard</button>
+      <button role="tab" data-view="guidelines" aria-selected="false">Guidelines</button>
+      <button role="tab" data-view="data" aria-selected="false">Data</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ANNOTATE -->
+  <section class="view" id="view-annotate">
+    <div class="card">
+      <div class="progress-label" id="progressLabel">Loading queue…</div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="card">
+      <div class="modality-tabs" id="modalityTabs" role="tablist" aria-label="Modality filter">
+        <button data-modality="all" aria-selected="true">All <span class="count"></span></button>
+        <button data-modality="text" aria-selected="false">Text <span class="count"></span></button>
+        <button data-modality="image" aria-selected="false">Image <span class="count"></span></button>
+        <button data-modality="audio" aria-selected="false">Audio <span class="count"></span></button>
+        <button data-modality="video" aria-selected="false">Video <span class="count"></span></button>
+      </div>
+      <p class="muted" style="margin:0">Filter the queue by modality, or work through everything in order. Seed media is synthetic practice material — see the Data tab.</p>
+    </div>
+    <div class="card" id="annotateCard">
+      <span class="topic-chip" id="itemTopic">—</span>
+      <span class="topic-chip" id="itemModality" style="background:var(--sand);color:var(--terra-dark)">—</span>
+      <div class="media-stage" id="mediaStage"></div>
+      <p class="item-text" id="itemText">Loading…</p>
+      <div class="prelabel" id="prelabelBox">
+        <div class="head">
+          <strong>Machine pre-label:</strong>
+          <span class="badge neutral" id="preBadge">—</span>
+          <span class="source-tag" id="preSource">—</span>
+          <span class="muted" id="preConf"></span>
+        </div>
+        <p id="preRationale"></p>
+      </div>
+      <p class="field-label" id="labelPrompt">Your label</p>
+      <div class="label-grid" id="labelGrid"></div>
+      <div id="modalityFields"></div>
+      <p class="field-label">Confidence <span class="muted">(1 = guessing, 5 = certain)</span></p>
+      <div class="conf-row" id="confRow">
+        <button class="conf-btn" data-conf="1">1</button>
+        <button class="conf-btn" data-conf="2">2</button>
+        <button class="conf-btn" data-conf="3">3</button>
+        <button class="conf-btn" data-conf="4">4</button>
+        <button class="conf-btn" data-conf="5">5</button>
+      </div>
+      <p class="field-label">Flags</p>
+      <div class="flags">
+        <label class="flag"><input type="checkbox" id="flagSarcasm" /> Contains sarcasm</label>
+        <label class="flag"><input type="checkbox" id="flagCodeSwitch" /> Code-switching (Pidgin/English)</label>
+        <label class="flag"><input type="checkbox" id="flagAmbiguous" /> Ambiguous</label>
+      </div>
+      <p class="field-label">Notes <span class="muted">(optional — especially when you overrule the machine)</span></p>
+      <textarea id="notes" rows="2" placeholder="e.g. Sarcasm: 'wonderful' is praise words used to complain about power."></textarea>
+      <div class="actions">
+        <button class="btn btn-primary" id="submitBtn" disabled>Save annotation &amp; next →</button>
+        <button class="btn btn-ghost" id="acceptBtn">Accept machine label</button>
+      </div>
+      <p class="keys">Keyboard: <kbd>1</kbd>–<kbd>4</kbd> label · <kbd>Enter</kbd> save &amp; next. Read the <a href="#" data-goto="guidelines">guidelines</a> before your first session.</p>
+    </div>
+    <div class="card" id="doneCard" hidden>
+      <h2>Queue complete 🎉</h2>
+      <p>Every item has a human label. Check the <a href="#" data-goto="dashboard">dashboard</a> for agreement and kappa, review disagreements, then export the dataset from the <a href="#" data-goto="data">Data</a> tab.</p>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="view" id="view-dashboard" hidden>
+    <div class="stat-grid" id="statGrid"></div>
+    <div class="card">
+      <h2>Human label distribution</h2>
+      <div id="distBars"><p class="muted">No annotations yet — label some items first.</p></div>
+      <p class="muted" id="kappaNote"></p>
+    </div>
+    <div class="card">
+      <h2>By modality</h2>
+      <div id="modalityStats"><p class="muted">Loading…</p></div>
+    </div>
+    <div class="card">
+      <h2>Disagreement queue</h2>
+      <p class="muted">Items where the human overruled the machine. These are the most valuable rows in the dataset: they show exactly where automated sentiment fails on Nigerian expression.</p>
+      <div id="disList"><p class="muted">No disagreements yet.</p></div>
+    </div>
+  </section>
+
+  <!-- GUIDELINES -->
+  <section class="view" id="view-guidelines" hidden>
+    <div class="card" id="guidelinesCard"></div>
+  </section>
+
+  <!-- DATA -->
+  <section class="view" id="view-data" hidden>
+    <div class="card">
+      <h2>Export annotated dataset</h2>
+      <p>Exports contain only items with a human label, including the machine pre-label, its source, and whether human and machine agreed.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/api/export.jsonl" download>Download JSONL</a>
+        <a class="btn btn-ghost" href="/api/export.csv" download>Download CSV</a>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Import new items</h2>
+      <p>Paste CSV with a <code>text</code> column and optional <code>topic</code> column. Imported items are pre-labelled automatically and join the annotation queue.</p>
+      <textarea id="importText" rows="6" placeholder="text,topic&#10;&quot;Light don come, everybody happy&quot;,power"></textarea>
+      <button class="btn btn-primary" id="importBtn">Import items</button>
+      <p class="muted" id="importResult"></p>
+    </div>
+    <div class="card">
+      <h2>Upload media</h2>
+      <p>Add your own image, audio or video item to the queue (image ≤10 MB, audio ≤25 MB, video ≤50 MB). It gets an honest heuristic pre-label — filename keywords only, no model — for you to confirm or correct.</p>
+      <input type="file" id="uploadFile" accept="image/*,audio/*,video/*" />
+      <div class="actions"><button class="btn btn-primary" id="uploadBtn">Upload to queue</button></div>
+      <p class="muted" id="uploadResult"></p>
+    </div>
+    <div class="card">
+      <h2>About this dataset</h2>
+      <p id="datasetInfo">Loading…</p>
+      <p class="muted">Seed text items were authored for this project in the style of everyday Nigerian social posts — nothing was scraped. Seed media is synthetic: generated scene illustrations, synthesised ambient sounds and animated clips, made for annotation practice. Real media joins via upload or the media manifest. Machine pre-labels are honestly sourced: <strong>claude</strong> when an Anthropic API key is configured, otherwise <strong>heuristic</strong> (a transparent Pidgin lexicon demo labeler). See <code>DATASHEET.md</code> and <code>GUIDELINES.md</code> in the repository.</p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Built by Sadiku Oluwatobiloba — AI data annotation &amp; evaluation portfolio project. Human labels are the ground truth; machine labels are the thing being evaluated.</div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+let current = null, selectedLabel = null, selectedConf = 4;
+
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+
+// Tabs
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.addEventListener('click',()=>showView(btn.dataset.view));
+});
+document.querySelectorAll('[data-goto]').forEach(a=>{
+  a.addEventListener('click',e=>{e.preventDefault();showView(a.dataset.goto);});
+});
+function showView(name){
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.view===name?'true':'false'));
+  document.querySelectorAll('.view').forEach(v=>v.hidden = v.id !== 'view-'+name);
+  if(name==='dashboard') loadDashboard();
+  if(name==='data') loadDatasetInfo();
+}
+
+// Annotate
+const MODALITY_LABELS = {
+  text:  {labels:['positive','negative','neutral','mixed'],
+          prompt:'Your label <span class="muted">(judge the writer\u2019s overall sentiment)</span>'},
+  image: {labels:['street','market','food','transport','nature','people','other'],
+          prompt:'Scene label <span class="muted">(what best describes this image?)</span>'},
+  audio: {labels:['positive','negative','neutral','mixed'],
+          prompt:'Sentiment / mood <span class="muted">(the feeling this sound creates or expresses)</span>'},
+  video: {labels:['positive','negative','neutral','mixed'],
+          prompt:'Sentiment / mood <span class="muted">(overall feeling of the clip)</span>'},
+};
+let modalityFilter = 'all';
+
+function selectOptions(values, placeholder){
+  return `<option value="">${placeholder}</option>` +
+    values.map(v=>`<option value="${v}">${v}</option>`).join('');
+}
+function renderModalityFields(modality){
+  const box = $('#modalityFields');
+  if(modality==='image'){
+    box.innerHTML = `<div class="field-grid">
+      <div class="full"><p class="field-label">Caption <span class="muted">(one sentence, describe what you see)</span></p>
+      <textarea id="f-caption" rows="2" placeholder="e.g. A yellow danfo bus on a Lagos street with a passenger waiting."></textarea></div>
+      <div><p class="field-label">Objects / tags <span class="muted">(comma list)</span></p>
+      <input type="text" id="f-tags" placeholder="bus, street, person" /></div>
+      <div><p class="field-label">Image quality</p>
+      <select id="f-quality">${selectOptions(['good','poor'],'Select\u2026')}</select></div></div>`;
+  } else if(modality==='audio'){
+    box.innerHTML = `<div class="field-grid">
+      <div><p class="field-label">Sound type</p>
+      <select id="f-sound_type">${selectOptions(['rain','traffic','generator','market','bell','crowd','horn','cooking','speech','music','other'],'Select\u2026')}</select></div>
+      <div><p class="field-label">Emotion</p>
+      <select id="f-emotion">${selectOptions(['happy','frustrated','neutral','excited','sad'],'Select\u2026')}</select></div>
+      <div><p class="field-label">Language <span class="muted">(if speech)</span></p>
+      <select id="f-language">${selectOptions(['pidgin','english','mixed','other'],'Select\u2026')}</select></div>
+      <div><p class="field-label">Audio quality</p>
+      <select id="f-quality">${selectOptions(['good','poor'],'Select\u2026')}</select></div>
+      <div class="full"><p class="field-label">Transcript <span class="muted">(only if you hear speech \u2014 write exactly what is said)</span></p>
+      <textarea id="f-transcript" rows="2" placeholder="Leave empty for ambient/non-speech sounds."></textarea></div></div>`;
+  } else if(modality==='video'){
+    box.innerHTML = `<div class="field-grid">
+      <div><p class="field-label">Activity</p>
+      <select id="f-activity">${selectOptions(['traffic','market','cooking','sport','street-life','other'],'Select\u2026')}</select></div>
+      <div><p class="field-label">Video quality</p>
+      <select id="f-quality">${selectOptions(['good','poor'],'Select\u2026')}</select></div>
+      <div><p class="field-label">Segment start (seconds)</p>
+      <div class="seg-row"><input type="number" id="f-segment_start" min="0" step="0.1" placeholder="0.0" />
+      <button class="btn btn-ghost" type="button" data-seg="f-segment_start">Use current time</button></div></div>
+      <div><p class="field-label">Segment end (seconds)</p>
+      <div class="seg-row"><input type="number" id="f-segment_end" min="0" step="0.1" placeholder="6.0" />
+      <button class="btn btn-ghost" type="button" data-seg="f-segment_end">Use current time</button></div></div>
+      <div class="full"><p class="field-label">Caption <span class="muted">(one sentence, what happens in the clip)</span></p>
+      <textarea id="f-caption" rows="2" placeholder="e.g. Traffic moves slowly past a market as rain begins to fall."></textarea></div></div>`;
+    box.querySelectorAll('[data-seg]').forEach(btn=>btn.addEventListener('click',()=>{
+      const vid = document.querySelector('#mediaStage video');
+      if(vid) document.getElementById(btn.dataset.seg).value = vid.currentTime.toFixed(1);
+    }));
+  } else {
+    box.innerHTML = '';
+  }
+}
+function collectPayload(){
+  const payload = {};
+  document.querySelectorAll('#modalityFields [id^="f-"]').forEach(el=>{
+    const key = el.id.slice(2);
+    if(el.value !== '') payload[key] = el.type==='number' ? parseFloat(el.value) : el.value;
+  });
+  return payload;
+}
+function renderLabelGrid(modality){
+  const cfg = MODALITY_LABELS[modality] || MODALITY_LABELS.text;
+  $('#labelPrompt').innerHTML = cfg.prompt;
+  $('#labelGrid').innerHTML = cfg.labels.map((l,i)=>
+    `<button class="label-btn" data-label="${l}">${l[0].toUpperCase()+l.slice(1)}<small>key ${i+1}</small></button>`).join('');
+  document.querySelectorAll('.label-btn').forEach(b=>b.addEventListener('click',()=>{
+    selectedLabel=b.dataset.label;
+    document.querySelectorAll('.label-btn').forEach(x=>x.classList.toggle('selected',x===b));
+    updateSubmit();
+  }));
+}
+function renderMedia(item){
+  const stage = $('#mediaStage');
+  if(item.modality==='image' && item.media_url){
+    stage.innerHTML = `<img src="${item.media_url}" alt="Image to annotate" />`;
+  } else if(item.modality==='audio' && item.media_url){
+    stage.innerHTML = `<audio controls preload="metadata" src="${item.media_url}"></audio>`;
+  } else if(item.modality==='video' && item.media_url){
+    stage.innerHTML = `<video controls preload="metadata" playsinline src="${item.media_url}"></video>`;
+  } else {
+    stage.innerHTML = '';
+  }
+}
+document.querySelectorAll('#modalityTabs button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    modalityFilter = btn.dataset.modality;
+    document.querySelectorAll('#modalityTabs button').forEach(b=>
+      b.setAttribute('aria-selected', b===btn ? 'true' : 'false'));
+    loadNext();
+  });
+});
+async function loadNext(){
+  const res = await fetch('/api/next?modality='+modalityFilter); const data = await res.json();
+  const {annotated,total} = data.progress;
+  $('#progressLabel').textContent = `${annotated} of ${total} items annotated (${total?Math.round(100*annotated/total):0}%)`;
+  $('#progressFill').style.width = (total?100*annotated/total:0)+'%';
+  document.querySelectorAll('#modalityTabs button').forEach(b=>{
+    const m=b.dataset.modality, c=b.querySelector('.count');
+    if(m==='all') c.textContent = `(${annotated}/${total})`;
+    else { const p=data.progress_by_modality[m]; c.textContent = `(${p.annotated}/${p.total})`; }
+  });
+  current = data.item;
+  selectedLabel = null; selectedConf = 4;
+  document.querySelectorAll('.conf-btn').forEach(b=>b.classList.toggle('selected', +b.dataset.conf===4));
+  ['flagSarcasm','flagCodeSwitch','flagAmbiguous'].forEach(id=>document.getElementById(id).checked=false);
+  $('#notes').value='';
+  updateSubmit();
+  if(!current){
+    $('#annotateCard').hidden=true; $('#doneCard').hidden=false;
+    $('#doneCard').querySelector('h2').textContent =
+      modalityFilter==='all' ? 'Queue complete \u{1F389}' : `${modalityFilter[0].toUpperCase()+modalityFilter.slice(1)} queue complete \u{1F389}`;
+    return;
+  }
+  $('#annotateCard').hidden=false; $('#doneCard').hidden=true;
+  $('#itemTopic').textContent = current.topic;
+  $('#itemModality').textContent = current.modality +
+    (current.duration_sec ? ` \u00b7 ${current.duration_sec}s` : '');
+  renderMedia(current);
+  const textEl = $('#itemText');
+  if(current.modality==='text'){
+    textEl.className='item-text'; textEl.textContent = current.text;
+  } else {
+    textEl.className='prompt-text'; textEl.textContent = current.text;
+  }
+  renderLabelGrid(current.modality);
+  renderModalityFields(current.modality);
+  const pre = current.prelabel;
+  if(pre){
+    const badge=$('#preBadge'); badge.textContent=pre.label; badge.className='badge '+pre.label;
+    $('#preSource').textContent = pre.source==='claude' ? 'Claude API pre-label' : 'Heuristic demo pre-label';
+    $('#preConf').textContent = 'machine confidence ' + Math.round(pre.confidence*100) + '%';
+    $('#preRationale').textContent = pre.rationale;
+  }
+}
+function updateSubmit(){ $('#submitBtn').disabled = !selectedLabel; }
+document.querySelectorAll('.conf-btn').forEach(b=>b.addEventListener('click',()=>{
+  selectedConf=+b.dataset.conf;
+  document.querySelectorAll('.conf-btn').forEach(x=>x.classList.toggle('selected',x===b));
+}));
+$('#acceptBtn').addEventListener('click',()=>{
+  if(!current||!current.prelabel) return;
+  selectedLabel=current.prelabel.label;
+  document.querySelectorAll('.label-btn').forEach(x=>x.classList.toggle('selected',x.dataset.label===selectedLabel));
+  updateSubmit();
+});
+async function submit(){
+  if(!current||!selectedLabel) return;
+  const body={item_id:current.id,label:selectedLabel,confidence:selectedConf,
+    ambiguous:$('#flagAmbiguous').checked,contains_sarcasm:$('#flagSarcasm').checked,
+    code_switching:$('#flagCodeSwitch').checked,notes:$('#notes').value,
+    payload:collectPayload()};
+  const res=await fetch('/api/annotate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(res.ok){ toast('Annotation saved'); loadNext(); }
+  else { const d=await res.json().catch(()=>({})); toast('Save failed: '+(d.detail||'try again')); }
+}
+$('#submitBtn').addEventListener('click',submit);
+document.addEventListener('keydown',e=>{
+  if($('#view-annotate').hidden || /TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName)) return;
+  const btns=[...document.querySelectorAll('.label-btn')];
+  const idx=parseInt(e.key,10)-1;
+  if(btns[idx]) btns[idx].click();
+  if(e.key==='Enter') submit();
+});
+
+// Dashboard
+const COLORS={positive:'#2e7d4f',negative:'#b03a2e',neutral:'#7a6558',mixed:'#8a5aa8'};
+async function loadDashboard(){
+  const s=await (await fetch('/api/stats')).json();
+  const kappa=s.cohens_kappa===null?'—':s.cohens_kappa;
+  const agree=s.agreement_pct===null?'—':s.agreement_pct+'%';
+  $('#statGrid').innerHTML=`
+    <div class="stat"><div class="num">${s.annotated}<em>/${s.total_items}</em></div><div class="lab">Items annotated (${s.progress_pct}%)</div></div>
+    <div class="stat"><div class="num">${agree}</div><div class="lab">Human–machine agreement</div></div>
+    <div class="stat"><div class="num">${kappa}</div><div class="lab">Cohen's kappa (human vs machine)</div></div>
+    <div class="stat"><div class="num">${s.disagreements}</div><div class="lab">Disagreements to review</div></div>`;
+  const dist=s.human_label_distribution, max=Math.max(1,...Object.values(dist));
+  $('#distBars').innerHTML = s.annotated===0
+    ? '<p class="muted">No annotations yet — label some items first.</p>'
+    : ['positive','negative','neutral','mixed'].map(l=>`
+      <div class="bar-row"><span>${l}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${100*(dist[l]||0)/max}%;background:${COLORS[l]}"></div></div>
+      <span>${dist[l]||0}</span></div>`).join('');
+  $('#kappaNote').textContent = s.annotated===0 ? '' :
+    `Average human confidence ${s.avg_human_confidence}/5 · flagged ambiguous ${s.flagged.ambiguous}, sarcasm ${s.flagged.contains_sarcasm}, code-switching ${s.flagged.code_switching}. Kappa guide: <0.2 slight, 0.2–0.4 fair, 0.4–0.6 moderate, 0.6–0.8 substantial, >0.8 almost perfect.`;
+  const bm=s.by_modality||{};
+  $('#modalityStats').innerHTML = `<table>
+    <tr><th>Modality</th><th>Annotated</th><th>Agreement</th><th>Kappa</th><th>Disagreements</th></tr>
+    ${['text','image','audio','video'].map(m=>{const v=bm[m]||{total:0,annotated:0};
+      return `<tr><td><strong>${m}</strong></td><td>${v.annotated}/${v.total}</td>
+      <td>${v.agreement_pct===null||v.agreement_pct===undefined?'—':v.agreement_pct+'%'}</td>
+      <td>${v.cohens_kappa===null||v.cohens_kappa===undefined?'—':v.cohens_kappa}</td>
+      <td>${v.disagreements||0}</td></tr>`;}).join('')}
+    </table>
+    <p class="muted">Primary label per modality: text/audio/video = sentiment, image = scene. Kappa is computed within each modality so label sets never mix.</p>`;
+  const d=await (await fetch('/api/items?status=disagreements')).json();
+  $('#disList').innerHTML = d.items.length===0 ? '<p class="muted">No disagreements yet.</p>' :
+    d.items.map(i=>`<div class="dis-row">
+      <span class="topic-chip">${i.topic}</span> <span class="topic-chip" style="background:var(--sand);color:var(--terra-dark)">${i.modality}</span>
+      <p><strong>${i.modality==='text' ? i.text : (i.media_path||i.text)}</strong></p>
+      <p>Human: <span class="badge ${i.annotation.label}">${i.annotation.label}</span>
+         Machine (${i.prelabel.source}): <span class="badge ${i.prelabel.label}">${i.prelabel.label}</span></p>
+      ${i.annotation.notes?`<p class="muted">Annotator note: ${i.annotation.notes}</p>`:''}
+    </div>`).join('');
+}
+
+// Data
+async function loadDatasetInfo(){
+  const s=await (await fetch('/api/stats')).json();
+  const topics=Object.entries(s.topics).map(([t,n])=>`${t} (${n})`).join(', ');
+  const mods=Object.entries(s.by_modality||{}).map(([m,v])=>`${m} (${v.annotated}/${v.total} annotated)`).join(', ');
+  $('#datasetInfo').textContent=`${s.total_items} items — ${mods}. Topics: ${topics}. Pre-label sources: ${Object.entries(s.prelabel_sources).map(([k,v])=>k+' ('+v+')').join(', ')}. Active pre-labeler: ${s.active_prelabel_source}.`;
+}
+$('#importBtn').addEventListener('click',async()=>{
+  const res=await fetch('/api/import',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({csv_text:$('#importText').value})});
+  const data=await res.json();
+  $('#importResult').textContent=res.ok?`Imported ${data.added} item(s). They are now in the annotation queue.`:'Import failed: '+(data.detail||'check the CSV format');
+  if(res.ok){ $('#importText').value=''; loadNext(); loadDatasetInfo(); }
+});
+
+$('#uploadBtn').addEventListener('click',async()=>{
+  const input=$('#uploadFile'), file=input.files[0];
+  if(!file){ $('#uploadResult').textContent='Choose a file first.'; return; }
+  $('#uploadResult').textContent='Uploading…';
+  const res=await fetch('/api/upload?filename='+encodeURIComponent(file.name),
+    {method:'POST',body:await file.arrayBuffer()});
+  const data=await res.json().catch(()=>({}));
+  $('#uploadResult').textContent = res.ok
+    ? `Uploaded as ${data.modality} item #${data.item_id} — it is now in the annotation queue.`
+    : 'Upload failed: '+(data.detail||res.status);
+  if(res.ok){ input.value=''; loadNext(); loadDatasetInfo(); }
+});
+
+// Guidelines (mirrors GUIDELINES.md)
+$('#guidelinesCard').innerHTML = `
+<h2>Annotation guidelines</h2>
+<p>Label the <strong>writer's overall sentiment</strong> toward their subject — not whether the topic is good or bad in general, and not your own opinion.</p>
+<table>
+<tr><th>Label</th><th>Use when</th><th>Example</th></tr>
+<tr><td><span class="badge positive">positive</span></td><td>Overall favourable: joy, praise, gratitude, relief, pride.</td><td>"Light don come! Everybody for compound just shout."</td></tr>
+<tr><td><span class="badge negative">negative</span></td><td>Overall unfavourable: complaint, anger, pain, frustration, mockery.</td><td>"NEPA don take light since morning, my freezer don turn to swimming pool."</td></tr>
+<tr><td><span class="badge neutral">neutral</span></td><td>Factual or informational, no clear sentiment.</td><td>"The meeting go hold for 10am tomorrow."</td></tr>
+<tr><td><span class="badge mixed">mixed</span></td><td>Genuinely both positive and negative elements of similar weight.</td><td>"Job stress plenty but the pay dey okay."</td></tr>
+</table>
+<h3>Edge cases</h3>
+<p><strong>Sarcasm.</strong> Praise words used to complain are <em>negative</em>. "Wonderful, another Monday with no light" is a complaint — label negative and tick <em>contains sarcasm</em>. The machine often misses this; overruling it here is exactly the value of human annotation.</p>
+<p><strong>Mixed vs dominant.</strong> If one side clearly outweighs the other ("food sweet but service slow" where the writer still recommends it), label the dominant sentiment. Use <em>mixed</em> only when both sides carry similar weight, often joined by "but/sha" with no clear winner.</p>
+<p><strong>Code-switching.</strong> Many items mix Pidgin and English in one sentence. Judge the whole utterance, and tick <em>code-switching</em> whenever both appear meaningfully.</p>
+<p><strong>Humour.</strong> Jokes about hardship ("na canoe remain make we buy") are usually negative sentiment delivered with humour — label the underlying sentiment, note the humour.</p>
+<p><strong>Ambiguous.</strong> If two labels are honestly defensible after re-reading, pick the closer one, set confidence 1–2, tick <em>ambiguous</em>, and explain in notes. Ambiguous items are findings, not failures.</p>
+<h3>Pidgin expressions glossary</h3>
+<table>
+<tr><th>Expression</th><th>Meaning / sentiment cue</th></tr>
+<tr><td>wahala</td><td>trouble, problem — negative</td></tr>
+<tr><td>e sweet me / sweet die</td><td>it delighted me / extremely good — positive</td></tr>
+<tr><td>correct</td><td>proper, excellent — positive</td></tr>
+<tr><td>e pain me</td><td>it hurts/upsets me — negative</td></tr>
+<tr><td>sha</td><td>anyway / though — often softens or balances sentiment</td></tr>
+<tr><td>no be small / no be here</td><td>intensifier: "not a small matter" — amplifies either direction</td></tr>
+<tr><td>chop life</td><td>enjoy life — positive</td></tr>
+<tr><td>don tire me</td><td>has worn me out — negative</td></tr>
+<tr><td>we move / we dey manage</td><td>resilient acceptance — often neutral-to-mixed</td></tr>
+<tr><td>abeg</td><td>please / I beg — tone depends on context, can be pleading or dismissive</td></tr>
+<tr><td>omo</td><td>exclamation of surprise/emotion — direction from context</td></tr>
+<tr><td>na wa</td><td>expression of disbelief/frustration — usually negative</td></tr>
+</table>
+<h3>Process</h3>
+<p>1. Read the item before looking at the machine label. 2. Form your own judgment. 3. Compare with the pre-label; if you disagree, a short note on why is gold. 4. Set confidence honestly. 5. Flag sarcasm, code-switching and ambiguity whenever present.</p>
+<h3>Image annotation</h3>
+<p><strong>Scene label</strong> is the primary label: street, market, food, transport, nature, people, or other. Choose where the image <em>is</em>, not just what object is biggest — a danfo at a market stall is still transport if the vehicle dominates; note the overlap. <strong>Caption:</strong> one factual sentence, no guessing beyond what is visible. <strong>Objects/tags:</strong> comma list of visible things (bus, stall, person). <strong>Quality:</strong> poor if blur, darkness or cropping hides the subject. Seed images are synthetic illustrations — label what is depicted, exactly as you would a photo.</p>
+<h3>Audio annotation</h3>
+<p>Listen fully before labelling. <strong>Sound type</strong> first (rain, traffic, generator, market, bell, crowd, horn, cooking, speech, music, other), then <strong>sentiment/mood</strong> and <strong>emotion</strong>: judge the feeling expressed or created — a generator buzz reads frustrated/negative to most Nigerians, a church bell calm/positive; if it is genuinely flat, neutral is honest. <strong>Transcript:</strong> only for speech — write exactly what is said, Pidgin included, and set <strong>language</strong> (pidgin/english/mixed). Leave transcript empty for ambient sound; never invent words. <strong>Quality:</strong> poor if noise or clipping hides the content.</p>
+<h3>Video annotation</h3>
+<p>Watch the whole clip once before labelling. <strong>Activity</strong> (traffic, market, cooking, sport, street-life, other) describes what is happening; <strong>segment start/end</strong> mark where that activity happens — use the "Use current time" buttons while paused. If the activity fills the clip, segment = 0 to full duration. <strong>Caption:</strong> one sentence on what happens, present tense. <strong>Sentiment</strong> is the clip's overall mood, judged like audio. Seed clips are animated illustrations with synthetic ambient audio — annotate the depicted activity, not the animation style.</p>`;
+
+loadNext();
+</script>
+</body>
+</html>
